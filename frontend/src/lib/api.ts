@@ -1,4 +1,4 @@
-import type { Conversation, Message, PaginatedResponse } from "@/types/chat";
+import type { Conversation, Message, PaginatedResponse } from "../types/chat";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
