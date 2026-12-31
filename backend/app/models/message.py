@@ -1,5 +1,6 @@
 from datetime import datetime
 from uuid import UUID
+from sqlalchemy.dialects.postgresql import JSONB
 
 from sqlalchemy import (
     CheckConstraint,
@@ -34,6 +35,18 @@ class Message(Base):
     role: Mapped[str] = mapped_column(String(20), nullable=False)
 
     content: Mapped[str] = mapped_column(Text, nullable=False)
+
+    model_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    total_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    structured_data: Mapped[dict | None] = mapped_column(
+        JSONB(none_as_null=True), nullable=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
