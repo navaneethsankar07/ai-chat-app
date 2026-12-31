@@ -1,4 +1,10 @@
-import type { Conversation, Message, PaginatedResponse } from "../types/chat";
+import type {
+  Conversation,
+  Message,
+  PaginatedResponse,
+  ChatRequest,
+  ChatResponse,
+} from "../types/chat";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -62,4 +68,14 @@ export function getMessages(id: string, limit = 20, offset = 0) {
   return request<PaginatedResponse<Message>>(
     `/conversations/${id}/messages?limit=${limit}&offset=${offset}`,
   );
+}
+
+export function sendMessage(id: string, payload: ChatRequest) {
+  return request<ChatResponse>(`/conversations/${id}/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
 }

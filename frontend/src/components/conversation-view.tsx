@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { getConversation, getMessages } from "../lib/api";
+import { getConversation, getMessages } from "@/src/lib/api";
+import ChatComposer from "@/src/components/chat-composer";
+import MessageBubble from "@/src/components/message-bubble";
 
 const LIMIT = 20;
 
@@ -20,16 +22,12 @@ export default function ConversationView({ id }: { id: string }) {
     queryFn: () => getMessages(id, LIMIT, offset),
   });
 
-  if (conversation.isPending || messages.isPending) {
+  if (conversation.isPending) {
     return <p className="p-6">Loading conversation...</p>;
   }
 
-  if (conversation.error || messages.error) {
-    return (
-      <p className="p-6 text-red-600">
-        {conversation.error?.message || messages.error?.message}
-      </p>
-    );
+  if (conversation.error) {
+    return <p className="p-6 text-red-600">{conversation.error.message}</p>;
   }
 
   return (
@@ -39,21 +37,20 @@ export default function ConversationView({ id }: { id: string }) {
       </header>
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-6">
+        {messages.isPending && <p>Loading messages...</p>}
+
+        {messages.error && (
+          <p className="text-red-600">{messages.error.message}</p>
+        )}
+
         {messages.data?.items.length === 0 && (
-          <p className="py-12 text-center text-gray-500">No messages yet.</p>
+          <p className="py-12 text-center text-gray-500">
+            Start a conversation.
+          </p>
         )}
 
         {messages.data?.items.map((message) => (
-          <div
-            key={message.id}
-            className={`max-w-[85%] whitespace-pre-wrap rounded-xl p-4 ${
-              message.role === "user"
-                ? "self-end bg-gray-200"
-                : "self-start bg-gray-50"
-            }`}
-          >
-            {message.content}
-          </div>
+          <MessageBubble key={message.id} message={message} />
         ))}
 
         <div className="flex justify-between text-sm">
@@ -73,6 +70,10 @@ export default function ConversationView({ id }: { id: string }) {
             Newer messages
           </button>
         </div>
+      </div>
+
+      <div className="border-t">
+        <ChatComposer id={id} onSent={() => setOffset(0)} />
       </div>
     </section>
   );
